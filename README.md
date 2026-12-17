@@ -255,6 +255,14 @@ cp -r meeting-wingman/skills/meeting-wingman ~/.claude/skills/
 Code's Monitor tool to receive transcript lines while you talk, so it does not work in claude.ai
 chat or Cowork. Inside Claude Code the plugin also puts a `wingman` command on the PATH.
 
+### Claude plugin directory edition
+
+The Claude plugin directory lists a code-free guide edition of meeting-wingman, built from the
+[`directory/`](directory/) folder of this repository. It holds only Markdown and one skill: it
+explains the wingman, hands over to the live engine when that is installed, helps write prep
+notes and turns a pasted transcript into a summary and action items. The full plugin with the
+live engine installs from this repository's marketplace, as shown above.
+
 ## Requirements
 
 | | Linux | macOS (beta) |
