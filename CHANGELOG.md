@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 2026-12-17
+
+Directory edition. No changes to the full plugin's code.
+
+- New `directory/` folder: a code-free guide edition of the plugin for the Claude plugin
+  directory. It contains only Markdown, JSON and the icon, and one skill,
+  `meeting-wingman-guide`, which explains the wingman, checks whether the live engine is
+  installed and hands over to it, links to the README's Install section when it is not, helps
+  write prep notes before a call and turns a pasted transcript into a summary, decisions and
+  action items after it.
+- README: new "Claude plugin directory edition" section.
+
 ## [0.3.4] - 2026-11-06
 
 Architecture diagram. No code changes.

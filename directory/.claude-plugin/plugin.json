@@ -1,0 +1,27 @@
+{
+  "name": "meeting-wingman",
+  "displayName": "Meeting Wingman",
+  "version": "0.4.0",
+  "description": "Guide and companion for Meeting Wingman, the live helper for Meet, Teams and Zoom calls. This edition contains no code: it explains what the wingman does, checks whether the live engine is installed and hands over to it, helps you write prep notes before a call, and turns a pasted transcript into a summary, decisions and action items afterwards. The live engine (captions or audio transcription, translation, suggested answers, tasks in your tracker) is installed separately from the GitHub repository.",
+  "author": {
+    "name": "Cem Ayyildiz",
+    "url": "https://github.com/cem-ayyildiz"
+  },
+  "homepage": "https://github.com/cem-ayyildiz/meeting-wingman",
+  "repository": "https://github.com/cem-ayyildiz/meeting-wingman",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/cem-ayyildiz/meeting-wingman#readme",
+  "supportUrl": "https://github.com/cem-ayyildiz/meeting-wingman/issues",
+  "privacyPolicyUrl": "https://github.com/cem-ayyildiz/meeting-wingman/blob/main/PRIVACY.md",
+  "keywords": [
+    "meeting",
+    "google-meet",
+    "microsoft-teams",
+    "zoom",
+    "meeting-prep",
+    "meeting-notes",
+    "action-items",
+    "coaching"
+  ]
+}
