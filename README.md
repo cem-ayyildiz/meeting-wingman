@@ -4,6 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](LICENSE)
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757?style=flat-square)](#install)
+[![Claude plugin directory](https://img.shields.io/badge/Claude_plugin_directory-listed-d97757?style=flat-square)](#claude-plugin-directory-edition)
 [![Works with](https://img.shields.io/badge/works_with-Meet_%7C_Teams_%7C_Zoom-7c3aed?style=flat-square)](#works-with-meet-teams-and-zoom)
 [![Platform](https://img.shields.io/badge/platform-Linux_%7C_macOS_(beta)-0891b2?style=flat-square)](#requirements)
 [![CI](https://img.shields.io/github/actions/workflow/status/cem-ayyildiz/meeting-wingman/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/cem-ayyildiz/meeting-wingman/actions/workflows/ci.yml)
@@ -31,13 +32,50 @@ names) or listens to your computer's audio and transcribes it, on a GPU when one
 the CPU otherwise. It can translate every line into your language as it goes, and it only wakes
 Claude for what matters: questions, your name, commitments, decisions, numbers.
 
+## Quick start
+
+There are two editions. Start with the guide if you only want to try it; install the live
+wingman when you want it inside your calls.
+
+| | **Guide** (directory edition) | **Live wingman** (full plugin) |
+|---|---|---|
+| Works in | Claude Code, Cowork, claude.ai | Claude Code on Linux or macOS (beta) |
+| Does | Prep notes before a call; summary, action items and follow-up email from a pasted transcript; explains the wingman and hands over to it | Follows the call live, suggests answers, turns action items into tasks, translates |
+| Installs from | The Claude plugin directory | This repository's marketplace |
+| Runs code on your computer | No, Markdown only | Yes: `ffmpeg`, Python, faster-whisper |
+
+### Try the guide (any Claude app)
+
+Meeting Wingman is listed in the Claude plugin directory. In Claude Code:
+
 ```
-/plugin marketplace add cem-ayyildiz/meeting-wingman
-/plugin install meeting-wingman@meeting-wingman
+/plugin install meeting-wingman@anthropic-plugin-directory
 ```
 
-Then tell Claude: *"I'm joining a client call in ten minutes. Listen and help me with the questions."*
-or *"Listen to our standup and put the action items into ClickUp."*
+or open `/plugin`, go to **Discover** and pick **Meeting Wingman**. In Cowork and claude.ai, add
+it from the plugin directory. Then ask *"help me prepare for tomorrow's client call"* or paste a
+transcript and ask for the action items.
+
+### Live wingman in your calls (Claude Code, Linux/macOS)
+
+1. Install the plugin in Claude Code:
+
+   ```
+   /plugin marketplace add cem-ayyildiz/meeting-wingman
+   /plugin install meeting-wingman@meeting-wingman
+   ```
+
+2. Install the minimum dependencies: `ffmpeg`, Python 3.9+ and `faster-whisper`
+   (on macOS also the [BlackHole](https://github.com/ExistentialAudio/BlackHole) loopback device).
+   Exact commands per OS: [Install, step 2](#2-install-the-system-dependencies).
+3. Ask Claude to *"run wingman doctor"* and fix anything it marks ✗.
+4. Join your meeting from this computer, open a fresh Claude Code session beside it and say:
+   *"I'm joining a client call. Listen and help me with the questions."* or
+   *"Listen to our standup and put the action items into ClickUp."*
+   Claude starts the transcription, waits for `READY` and from then on reacts to the call.
+5. When it ends: *"The meeting is over, save the transcript to `meetings/`."*
+
+The full walkthrough is in [Install](#install).
 
 ---
 
@@ -223,7 +261,16 @@ device (a phone dialled into the meeting), add `--no-mic`.
 
 ## Install
 
-**Claude Code (recommended):**
+These steps install the full plugin with the live engine. For the code-free guide, see
+[Claude plugin directory edition](#claude-plugin-directory-edition) below.
+
+**Claude Code only.** The live engine records audio and runs local programs, and it needs Claude
+Code's Monitor tool to receive transcript lines while you talk, so it does not work in claude.ai
+chat or Cowork. Inside Claude Code the plugin also puts a `wingman` command on the PATH.
+
+### 1. Install the plugin
+
+In Claude Code:
 
 ```
 /plugin marketplace add cem-ayyildiz/meeting-wingman
@@ -238,7 +285,8 @@ claude plugin marketplace add cem-ayyildiz/meeting-wingman
 claude plugin install meeting-wingman@meeting-wingman
 ```
 
-Or copy the skill by hand:
+Or copy the skill by hand (then the command is `~/.claude/skills/meeting-wingman/scripts/wingman`
+instead of `wingman`):
 
 ```bash
 git clone https://github.com/cem-ayyildiz/meeting-wingman
@@ -247,21 +295,105 @@ cp -r meeting-wingman/skills/meeting-wingman ~/.claude/skills/
 
 </details>
 
-**Updates:** Claude Code does not update third-party plugins automatically by default. Run
-`/plugin`, open **Marketplaces**, select **meeting-wingman** and turn on auto-update, or run
+### 2. Install the system dependencies
+
+You need `ffmpeg`, Python 3.9+ and the `faster-whisper` package (which also brings CTranslate2,
+used for translation). The captions source needs only Chrome, Edge or Chromium; if you will only
+use captions, you can skip faster-whisper. Details per platform: [Requirements](#requirements).
+
+**Ubuntu / Debian**
+
+```bash
+sudo apt install ffmpeg python3-venv pipewire-bin pulseaudio-utils
+python3 -m venv ~/.venvs/wingman
+~/.venvs/wingman/bin/pip install faster-whisper
+mkdir -p ~/.config/meeting-wingman
+echo 'WINGMAN_PYTHON=$HOME/.venvs/wingman/bin/python' >> ~/.config/meeting-wingman/config
+```
+
+`pipewire-bin` (`pw-record`, `pw-link`) is only needed for `--app`, which records a single app;
+`pulseaudio-utils` (`pactl`) helps find the default microphone. Use the distribution's `ffmpeg`:
+it must have PulseAudio input, which `wingman doctor` checks.
+
+**macOS (beta, Homebrew)**
+
+```bash
+brew install ffmpeg python
+brew install --cask blackhole-2ch
+python3 -m venv ~/.venvs/wingman
+~/.venvs/wingman/bin/pip install faster-whisper
+mkdir -p ~/.config/meeting-wingman
+echo 'WINGMAN_PYTHON=$HOME/.venvs/wingman/bin/python' >> ~/.config/meeting-wingman/config
+```
+
+Then open **Audio MIDI Setup**, create a **Multi-Output Device** with your speakers and
+BlackHole 2ch, and choose it as the sound output, so you still hear the call while wingman records
+it. wingman records `BlackHole 2ch` by default (`WINGMAN_AUDIO_SOURCE` changes it).
+
+The virtual environment is optional; any Python with faster-whisper works if `WINGMAN_PYTHON`
+points to it. The speech model (0.5 GB `small` on a CPU, 3 GB `large-v3` on a GPU) downloads on
+the first start. For a GPU on another machine, see [Remote GPU](#remote-gpu).
+
+### 3. Check the setup
+
+Ask Claude to *"run wingman doctor"* (or run `wingman doctor` yourself). It checks `ffmpeg`
+and its PulseAudio input, Python, faster-whisper, the GPU, the system audio level, the microphone,
+the remote GPU host if you set one, whether browser remote debugging is on, and free disk space
+for the models. Fix the lines marked ✗; lines marked ! are only notes (for example, no GPU means
+the CPU model is used).
+
+### 4. Your first meeting
+
+1. Join the meeting from this computer as you normally do.
+2. Open a **new** Claude Code session, ideally in the VS Code panel beside the call, and say what
+   you need, for example *"Help me answer questions in this Zoom call"* or *"Follow our standup in
+   Meet and put the action items into Sprint 42"*.
+3. **Audio source** (the default, any app): nothing else to do. Claude runs something like
+   `wingman start -m coach -n Ana`; system audio and your microphone are recorded (add
+   `--no-mic` if you speak from a phone).
+4. **Captions source** (Meet or Teams in the browser, with speaker names): turn on captions (CC)
+   in the meeting, turn on remote debugging at `chrome://inspect/#remote-debugging`, and click
+   **Allow** when Claude runs `wingman start --captions`. Read
+   [what that permission grants](#what-allow-remote-debugging-grants) first.
+5. Claude waits for `READY`, then follows `wingman watch`: answer cards, tasks and comments appear
+   as the meeting goes. Tell the other participants they are being transcribed.
+6. At the end, say *"The meeting is over, save the transcript to `meetings/standup.txt`"*. Claude
+   runs `wingman stop meetings/standup.txt`; nothing keeps running.
+
+### 5. Updates
+
+Claude Code does not update third-party plugins automatically by default. Run `/plugin`, open
+**Marketplaces**, select **meeting-wingman** and turn on auto-update, or run
 `/plugin marketplace update meeting-wingman`.
 
-**Claude Code only.** The plugin records audio and runs local programs, and it needs Claude
-Code's Monitor tool to receive transcript lines while you talk, so it does not work in claude.ai
-chat or Cowork. Inside Claude Code the plugin also puts a `wingman` command on the PATH.
+### 6. Uninstall
+
+```bash
+claude plugin uninstall meeting-wingman@meeting-wingman
+claude plugin marketplace remove meeting-wingman
+rm -rf ~/.config/meeting-wingman ~/.local/state/meeting-wingman ~/.venvs/wingman
+```
+
+Or uninstall from `/plugin` inside Claude Code. The downloaded models stay in the Hugging Face
+cache (`~/.cache/huggingface/hub`, or `$HF_HOME/hub`); delete the `faster-whisper` and `nllb`
+folders there to reclaim the space. With a remote GPU host, also remove `~/.meeting-wingman` on
+that host.
 
 ### Claude plugin directory edition
 
-The Claude plugin directory lists a code-free guide edition of meeting-wingman, built from the
-[`directory/`](directory/) folder of this repository. It holds only Markdown and one skill: it
-explains the wingman, hands over to the live engine when that is installed, helps write prep
-notes and turns a pasted transcript into a summary and action items. The full plugin with the
-live engine installs from this repository's marketplace, as shown above.
+Meeting Wingman is live in the Claude plugin directory as a code-free guide edition, built from
+the [`directory/`](directory/) folder of this repository. It works in Claude Code, Cowork and
+claude.ai. In Claude Code:
+
+```
+/plugin install meeting-wingman@anthropic-plugin-directory
+```
+
+or find **Meeting Wingman** under `/plugin` → **Discover**. It holds only Markdown and three
+skills: `meeting-prep` writes prep notes with likely questions and short answers, `meeting-recap`
+turns a pasted transcript or notes into a summary, decisions, action items and a follow-up email,
+and `live-wingman` explains the live engine and hands over to it when it is installed. It does
+not follow calls live; for that, install the full plugin with the steps above.
 
 ## Requirements
 

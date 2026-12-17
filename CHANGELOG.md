@@ -11,6 +11,15 @@ Directory edition. No changes to the full plugin's code.
   write prep notes before a call and turns a pasted transcript into a summary, decisions and
   action items after it.
 - README: new "Claude plugin directory edition" section.
+- The directory edition is now live in the Claude plugin directory as
+  `meeting-wingman@anthropic-plugin-directory`.
+- README: new "Quick start" with both editions side by side, and the Install section rewritten as
+  numbered steps (plugin, system dependencies for Ubuntu/Debian and macOS, `wingman doctor`, first
+  meeting, updates, uninstall).
+- `.claude-plugin/plugin.json` version raised to 0.4.0 to match this entry.
+- Directory edition 0.4.1: the guide skill is split into three skills, `meeting-prep`,
+  `meeting-recap` (now also drafts the follow-up email) and `live-wingman`; a shorter listing
+  description that is no longer cut off; a rewritten `directory/README.md` with example prompts.
 
 ## [0.3.4] - 2026-11-06
 

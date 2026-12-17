@@ -1,8 +1,8 @@
 {
   "name": "meeting-wingman",
   "displayName": "Meeting Wingman",
-  "version": "0.4.0",
-  "description": "Guide and companion for Meeting Wingman, the live helper for Meet, Teams and Zoom calls. This edition contains no code: it explains what the wingman does, checks whether the live engine is installed and hands over to it, helps you write prep notes before a call, and turns a pasted transcript into a summary, decisions and action items afterwards. The live engine (captions or audio transcription, translation, suggested answers, tasks in your tracker) is installed separately from the GitHub repository.",
+  "version": "0.4.1",
+  "description": "Walk into every meeting prepared and leave with clear next steps. Get prep notes with likely questions and 60-second answers, then turn a pasted transcript or notes into a summary, decisions, action items and a follow-up email. For live help in Meet, Teams or Zoom, see the engine on GitHub.",
   "author": {
     "name": "Cem Ayyildiz",
     "url": "https://github.com/cem-ayyildiz"
@@ -16,12 +16,14 @@
   "privacyPolicyUrl": "https://github.com/cem-ayyildiz/meeting-wingman/blob/main/PRIVACY.md",
   "keywords": [
     "meeting",
-    "google-meet",
-    "microsoft-teams",
-    "zoom",
     "meeting-prep",
     "meeting-notes",
+    "meeting-summary",
     "action-items",
-    "coaching"
+    "follow-up-email",
+    "transcript",
+    "zoom",
+    "google-meet",
+    "microsoft-teams"
   ]
 }
